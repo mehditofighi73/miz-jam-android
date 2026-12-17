@@ -17,6 +17,7 @@ concurrency:
 env:
   CI: "true"
   VITE_AUTH_ENABLED: "false"
+  VITE_GROK_EXTENSIONS: "0"
   MIZ_JAM_ANDROID_BUILD: "1"
 
 jobs:
