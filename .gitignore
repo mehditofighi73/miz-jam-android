@@ -1,0 +1,11 @@
+node_modules/
+.vercel/
+.tanstack/
+android/
+release-output/
+signing/
+*.jks
+*.keystore
+*.apk
+.env
+.env.*

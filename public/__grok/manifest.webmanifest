@@ -1,0 +1,19 @@
+{
+  "name": "میز جام",
+  "short_name": "میز جام",
+  "description": "بازی‌های دورهمی فارسی برای یک گوشی",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#1a120c",
+  "theme_color": "#1a120c",
+  "icons": [
+    {
+      "src": "/__grok/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

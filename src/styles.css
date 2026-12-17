@@ -1,0 +1,144 @@
+@import "@fontsource/vazirmatn/400.css";
+@import "@fontsource/vazirmatn/500.css";
+@import "@fontsource/vazirmatn/600.css";
+@import "@fontsource/vazirmatn/700.css";
+@import "@fontsource/lalezar/400.css";
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #1a120c;
+  --color-surface: #2a1d14;
+  --color-surface-2: #3c2b1e;
+  --color-fg: #fff6ea;
+  --color-muted: #cbb8a4;
+  --color-subtle: #8d7564;
+  --color-border: #4e3b2c;
+  --color-accent: #f2b23c;
+  --color-accent-fg: #2a1603;
+  --color-pop: #e4533a;
+  --color-pop-fg: #fff6ea;
+  --color-paper: #fff1df;
+  --color-paper-fg: #24180f;
+  --color-paper-muted: #8a6d58;
+  --color-danger: #e4533a;
+  --color-ring: #f2b23c;
+
+  --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lalezar", "Vazirmatn", ui-sans-serif, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  --text-xs: clamp(0.75rem, 0.7rem + 0.2vw, 0.8125rem);
+  --text-sm: clamp(0.875rem, 0.82rem + 0.25vw, 0.9375rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  --text-xl: clamp(1.35rem, 1.1rem + 0.8vw, 1.6rem);
+  --text-2xl: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem);
+  --text-3xl: clamp(2.4rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-3xl--line-height: 1.2;
+  --text-2xl--line-height: 1.25;
+
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: inherit;
+    background: var(--color-bg);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  button,
+  summary {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:not(:disabled):active {
+    scale: 0.96;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-fg);
+  }
+}
+
+.party-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1.25rem calc(2rem + env(safe-area-inset-bottom));
+}
+
+.paper {
+  background: var(--color-paper);
+  color: var(--color-paper-fg);
+  border-radius: var(--radius-xl);
+}
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 250ms var(--ease-smooth);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+
+  button:not(:disabled):active {
+    scale: none;
+  }
+
+  body {
+    background: var(--color-bg);
+  }
+}
