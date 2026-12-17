@@ -114,8 +114,8 @@ jobs:
           test -s "$UNSIGNED"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" release-output/miz-jam-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks signing/miz-jam-release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "release-output/miz-jam-test-\${BUILD_NUMBER}.apk" release-output/miz-jam-aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release-output/miz-jam-test-\${BUILD_NUMBER}.apk"
+          "$BUILD_TOOLS/apksigner" sign --ks signing/miz-jam-release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "release-output/miz-jam-test-$BUILD_NUMBER.apk" release-output/miz-jam-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release-output/miz-jam-test-$BUILD_NUMBER.apk"
           rm -f release-output/miz-jam-aligned.apk signing/miz-jam-release.jks
           sha256sum release-output/*.apk > release-output/SHA256SUMS.txt
 
