@@ -17,7 +17,6 @@ concurrency:
 env:
   CI: "true"
   VITE_AUTH_ENABLED: "false"
-  VITE_GROK_EXTENSIONS: "0"
   MIZ_JAM_ANDROID_BUILD: "1"
 
 jobs:
@@ -77,6 +76,8 @@ jobs:
         run: npm run typecheck
 
       - name: Build offline Android web shell
+        env:
+          VITE_GROK_EXTENSIONS: "0"
         run: |
           npm run build:android
           test -s .vercel/output/static/index.html
