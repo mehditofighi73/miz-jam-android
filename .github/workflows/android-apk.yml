@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: miz-jam-android-${{ github.ref }}
@@ -37,6 +37,18 @@ jobs:
           rsync -a --exclude='.github/' /tmp/miz-jam-source/candidate/ ./
           test -s package.json
           test -s capacitor.config.ts
+          test -s src/components/party/app.tsx
+
+      - name: Publish restored source into repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f source/miz-jam-source.tar.gz
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: import complete Miz Jam Android source"
+            git push origin HEAD:main
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
