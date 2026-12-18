@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { DARES, TRUTHS } from "@/lib/party/content";
 import { GAMES } from "@/lib/party/catalog";
+import { deal, type Dealt } from "@/lib/party/engine";
 import { drawCard } from "@/lib/party/draw";
 import { playOk } from "@/lib/party/audio";
 import { fa } from "@/lib/party/format";
 import { useParty } from "@/lib/party/store";
-import type { Card } from "@/lib/party/types";
 import { Button } from "@/components/ui/button";
 import { Header, Note, Paper, PartyFrame, Rule } from "@/components/party/chrome";
 
@@ -16,7 +16,7 @@ export function TruthGame({ onExit }: { onExit: () => void }) {
   const addLaughs = useParty((s) => s.addLaughs);
   const [turn, setTurn] = useState(0);
   const [kind, setKind] = useState<"truth" | "dare" | null>(null);
-  const [card, setCard] = useState<Card | null>(null);
+  const [card, setCard] = useState<Dealt | null>(null);
   const [redraws, setRedraws] = useState(0);
   const [note, setNote] = useState("");
 
@@ -24,22 +24,23 @@ export function TruthGame({ onExit }: { onExit: () => void }) {
 
   function pick(next: "truth" | "dare") {
     setKind(next);
-    setCard(drawCard(next, next === "truth" ? TRUTHS : DARES));
+    if (!player) return;
+    setCard(deal(drawCard(next, next === "truth" ? TRUTHS : DARES), players, player.id, next === "dare" ? 0.35 : 0));
     setRedraws(0);
     setNote("");
   }
 
   function redraw() {
-    if (!kind || redraws >= 1) return;
-    setCard(drawCard(kind, kind === "truth" ? TRUTHS : DARES));
+    if (!kind || !player || redraws >= 1) return;
+    setCard(deal(drawCard(kind, kind === "truth" ? TRUTHS : DARES), players, player.id));
     setRedraws(1);
   }
 
   function advance(award: boolean) {
     if (!player) return;
     if (award) {
-      addLaughs([player.id]);
-      setNote(`یک امتیاز برای ${player.name}. نوبت نفر بعد.`);
+      addLaughs([player.id], card?.twist ? 2 : 1);
+      setNote(`امتیاز برای ${player.name}. نوبت نفر بعد.`);
       playOk();
     } else {
       setNote("رد شد. نوبت نفر بعد.");
@@ -62,8 +63,9 @@ export function TruthGame({ onExit }: { onExit: () => void }) {
       <h2 className="display mt-1 text-3xl">{player.name}</h2>
 
       {card && kind ? (
-        <Paper kicker={kind === "truth" ? "حقیقت" : "جرأت"}>
+        <Paper key={card.id} kicker={kind === "truth" ? "حقیقت" : "جرأت"}>
           <p className="text-pretty text-lg leading-normal">{card.text}</p>
+          {card.twist ? <p className="mt-3 font-semibold text-pop">ورق غافلگیری، دو امتیاز: {card.twist}</p> : null}
           <div className="mt-5 flex flex-col gap-2">
             <Button onClick={() => advance(true)}>انجام شد</Button>
             {redraws < 1 ? (

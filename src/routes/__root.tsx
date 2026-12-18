@@ -16,7 +16,7 @@ export const Route = createRootRoute({
         content:
           "بازی‌های دورهمی برای یک گوشی: چرخ میز، این یا اون، حقیقت یا جرأت، جاسوس، ممنوعه و کی بیشتر.",
       },
-      { name: "theme-color", content: "#1a120c" },
+      { name: "theme-color", content: "#0d1433" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

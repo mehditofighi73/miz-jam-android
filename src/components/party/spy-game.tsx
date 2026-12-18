@@ -20,7 +20,7 @@ type Deal = {
   spyId: string;
 };
 
-type Phase = "intro" | "cover" | "word" | "talk" | "voteCover" | "votePick" | "reveal";
+type Phase = "intro" | "cover" | "word" | "talk" | "voteCover" | "votePick" | "last" | "reveal";
 
 function makeDeal(players: Player[]): Deal {
   const pair = drawCard("spy", SPY_PAIRS);
@@ -62,6 +62,7 @@ function SpyMatch({
   const [votes, setVotes] = useState<Record<string, string>>({});
   const [pick, setPick] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [stolen, setStolen] = useState(false);
 
   function start() {
     setDeal(makeDeal(players));
@@ -108,10 +109,16 @@ function SpyMatch({
     const max = Math.max(...tally.values());
     const leaders = [...tally.entries()].filter(([, n]) => n === max).map(([id]) => id);
     const caught = leaders.length === 1 && leaders[0] === deal!.spyId;
-    const winners = caught ? players.filter((p) => p.id !== deal!.spyId) : players.filter((p) => p.id === deal!.spyId);
-    addLaughs(winners.map((p) => p.id));
+    if (caught) setPhase("last");
+    else settle(false, false);
+  }
+
+  function settle(tableWins: boolean, wordStolen: boolean) {
+    const civilians = players.filter((p) => p.id !== deal!.spyId).map((p) => p.id);
+    addLaughs(tableWins ? civilians : [deal!.spyId], wordStolen ? 2 : 1);
     playOk();
-    setNote(caught ? "جمع جاسوس را پیدا کرد." : "جاسوس در رفت.");
+    setStolen(wordStolen);
+    setNote(wordStolen ? "گیر افتاد، ولی کلمه را دزدید." : tableWins ? "جمع جاسوس را پیدا کرد." : "جاسوس در رفت.");
     setPhase("reveal");
   }
 
@@ -227,10 +234,21 @@ function SpyMatch({
         </>
       ) : null}
 
+      {phase === "last" ? (
+        <>
+          <h2 className="text-2xl font-semibold">{players.find((p) => p.id === deal.spyId)?.name}، لو رفتی!</h2>
+          <p className="mt-3 text-muted">آخرین فرصت: کلمهٔ جمع را بلند حدس بزن.</p>
+          <div className="mt-6 flex flex-col gap-2">
+            <Button onClick={() => settle(false, true)}>درست گفت</Button>
+            <Button variant="secondary" onClick={() => settle(true, false)}>نتوانست</Button>
+          </div>
+        </>
+      ) : null}
+
       {phase === "reveal" && tally ? (
         <>
           <p className="text-sm text-muted">نتیجه</p>
-          <h2 className="mt-2 text-2xl font-semibold">{caught ? "جمع برنده شد" : "جاسوس در رفت"}</h2>
+          <h2 className="mt-2 text-2xl font-semibold">{stolen ? "جاسوس کلمه را دزدید" : caught ? "جمع برنده شد" : "جاسوس در رفت"}</h2>
           <dl className="mt-5 flex flex-col gap-3 text-pretty leading-normal">
             <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
               <dt className="text-muted">کلمهٔ جمع</dt>

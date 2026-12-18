@@ -3,10 +3,15 @@ import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { GAMES, type GameInfo } from "@/lib/party/catalog";
 import { unlockAudio } from "@/lib/party/audio";
 import { fa } from "@/lib/party/format";
-import { useParty } from "@/lib/party/store";
+import { THEMES, useParty } from "@/lib/party/store";
 import type { Screen } from "@/lib/party/types";
 import { Button } from "@/components/ui/button";
-import { Header, PartyFrame, SoundToggle } from "@/components/party/chrome";
+import { Cup } from "@/components/party/cup";
+import { Header, PartyFrame, Standings, SoundToggle, ThemeToggle } from "@/components/party/chrome";
+import { CourtGame } from "@/components/party/court-game";
+import { FuseGame } from "@/components/party/fuse-game";
+import { SmuggleGame } from "@/components/party/smuggle-game";
+import { WaveGame } from "@/components/party/wave-game";
 import { EitherGame } from "@/components/party/either-game";
 import { LikelyGame } from "@/components/party/likely-game";
 import { SpyGame } from "@/components/party/spy-game";
@@ -19,6 +24,12 @@ const SAMPLES = ["سارا", "کیان", "نیلوفر", "آرمین"];
 export function PartyApp() {
   const [screen, setScreen] = useState<Screen>("welcome");
   const hydrated = useParty((s) => s.hydrated);
+  const theme = useParty((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES.find((t) => t.id === theme)?.bg ?? "#0d1433");
+  }, [theme]);
 
   useEffect(() => {
     const unlock = () => unlockAudio();
@@ -41,11 +52,16 @@ export function PartyApp() {
       {screen === "welcome" ? <Welcome hydrated={hydrated} onGo={setScreen} /> : null}
       {screen === "guests" ? <Guests onGo={setScreen} /> : null}
       {screen === "table" ? <Table onGo={setScreen} /> : null}
+      {screen === "cup" ? <Cup onExit={() => setScreen("table")} /> : null}
       {screen === "wheel" ? <WheelGame onExit={() => setScreen("table")} /> : null}
       {screen === "truth" ? <TruthGame onExit={() => setScreen("table")} /> : null}
       {screen === "either" ? <EitherGame onExit={() => setScreen("table")} /> : null}
       {screen === "spy" ? <SpyGame onExit={() => setScreen("table")} /> : null}
       {screen === "taboo" ? <TabooGame onExit={() => setScreen("table")} /> : null}
+      {screen === "wave" ? <WaveGame onExit={() => setScreen("table")} /> : null}
+      {screen === "smuggle" ? <SmuggleGame onExit={() => setScreen("table")} /> : null}
+      {screen === "court" ? <CourtGame onExit={() => setScreen("table")} /> : null}
+      {screen === "fuse" ? <FuseGame onExit={() => setScreen("table")} /> : null}
       {screen === "likely" ? <LikelyGame onExit={() => setScreen("table")} /> : null}
     </main>
   );
@@ -59,7 +75,10 @@ function Welcome({ hydrated, onGo }: { hydrated: boolean; onGo: (screen: Screen)
     <PartyFrame>
       <div className="mb-6 flex items-center justify-between">
         <p className="text-sm font-medium text-accent">دور یک میز</p>
-        <SoundToggle />
+        <div className="flex">
+          <ThemeToggle />
+          <SoundToggle />
+        </div>
       </div>
       <TableMark names={players.map((player) => player.name)} />
       <h1 className="display mt-6 text-3xl">میز جام</h1>
@@ -208,7 +227,6 @@ function Table({ onGo }: { onGo: (screen: Screen) => void }) {
   const resetLaughs = useParty((s) => s.resetLaughs);
   const clearPlayers = useParty((s) => s.clearPlayers);
   const [arm, setArm] = useState<"none" | "scores" | "night">("none");
-  const ranked = [...players].sort((a, b) => b.laughs - a.laughs || a.name.localeCompare(b.name, "fa"));
   const anyScore = players.some((p) => p.laughs > 0);
 
   return (
@@ -223,17 +241,7 @@ function Table({ onGo }: { onGo: (screen: Screen) => void }) {
           جمع
         </Button>
       </div>
-      <ol className="flex flex-col">
-        {ranked.map((player, index) => (
-          <li key={player.id} className="flex items-baseline justify-between gap-3 border-t border-border py-3">
-            <span className="flex items-baseline gap-3">
-              <span className="w-6 tabular-nums text-sm text-muted">{fa(index + 1)}</span>
-              <span className="font-medium">{player.name}</span>
-            </span>
-            <span className="tabular-nums text-lg text-accent">{fa(player.laughs)}</span>
-          </li>
-        ))}
-      </ol>
+      <Standings players={players} />
       <h2 className="mt-8 text-xl font-semibold">بازی امشب</h2>
       <ul className="mt-3 flex flex-col gap-2">
         {GAMES.map((game) => {
@@ -250,6 +258,9 @@ function Table({ onGo }: { onGo: (screen: Screen) => void }) {
         })}
       </ul>
       <div className="mt-8 flex flex-col gap-2">
+        <Button size="xl" disabled={!anyScore} onClick={() => onGo("cup")}>
+          اعلام جام امشب
+        </Button>
         <Button
           variant="secondary"
           onClick={() => {
@@ -299,7 +310,10 @@ function GameTile({
         <game.icon className="size-5" aria-hidden />
       </span>
       <span className="min-w-0">
-        <span className="block font-medium">{game.title}</span>
+        <span className="flex items-center gap-2 font-medium">
+          {game.title}
+          <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">از {fa(game.min)} نفر</span>
+        </span>
         <span className="mt-1 block text-sm leading-normal text-muted">{hint}</span>
       </span>
     </>

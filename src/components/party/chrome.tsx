@@ -1,7 +1,9 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
-import { ArrowRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Crown, Palette, Volume2, VolumeX } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useParty } from "@/lib/party/store";
+import { fa } from "@/lib/party/format";
+import { THEMES, useParty } from "@/lib/party/store";
+import type { Player } from "@/lib/party/types";
 import { cn } from "@/lib/utils";
 
 export function PartyFrame({ children }: { children: ReactNode }) {
@@ -27,7 +29,10 @@ export function Header({
         )}
       </div>
       <h1 className="truncate text-center text-lg font-semibold">{title}</h1>
-      <SoundToggle />
+      <div className="flex">
+        <ThemeToggle />
+        <SoundToggle />
+      </div>
     </header>
   );
 }
@@ -97,5 +102,43 @@ export function Choice({
       )}
       {...props}
     />
+  );
+}
+
+export function ThemeToggle() {
+  const theme = useParty((s) => s.theme);
+  const cycleTheme = useParty((s) => s.cycleTheme);
+  const label = THEMES.find((t) => t.id === theme)?.label ?? "";
+  return (
+    <Button variant="ghost" size="icon" aria-label={`تم رنگی: ${label}`} onClick={cycleTheme}>
+      <Palette className="size-5" />
+    </Button>
+  );
+}
+
+export function Standings({ players }: { players: Player[] }) {
+  const ranked = [...players].sort((a, b) => b.laughs - a.laughs || a.name.localeCompare(b.name, "fa"));
+  const top = ranked[0]?.laughs ?? 0;
+  return (
+    <ol className="flex flex-col gap-3">
+      {ranked.map((p, i) => (
+        <li key={p.id}>
+          <div className="mb-1 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-2 font-medium">
+              <span className="w-5 text-sm tabular-nums text-muted">{fa(i + 1)}</span>
+              {p.name}
+              {top > 0 && p.laughs === top ? <Crown className="size-4 text-accent" aria-label="صدرنشین" /> : null}
+            </span>
+            <span className="text-lg tabular-nums text-accent">{fa(p.laughs)}</span>
+          </div>
+          <div className="h-2 rounded-full bg-surface-2">
+            <div
+              className="h-full rounded-full bg-accent transition-[width] duration-700 ease-smooth"
+              style={{ width: `${top ? (p.laughs / top) * 100 : 0}%` }}
+            />
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

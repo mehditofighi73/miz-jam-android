@@ -4,11 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "source/miz-jam-candidate.zip"
+      - "src/**"
+      - "package.json"
+      - "capacitor.config.ts"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: miz-jam-android-${{ github.ref }}
@@ -24,28 +26,6 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Restore complete source bundle
-        run: |
-          test -s source/miz-jam-candidate.zip
-          mkdir -p /tmp/miz-jam-source
-          unzip -q source/miz-jam-candidate.zip -d /tmp/miz-jam-source
-          test -d /tmp/miz-jam-source/candidate
-          rsync -a --exclude='.github/' /tmp/miz-jam-source/candidate/ ./
-          test -s package.json
-          test -s capacitor.config.ts
-          test -s src/components/party/app.tsx
-
-      - name: Publish restored source into repository
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f source/miz-jam-source.tar.gz
-          git add -A
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: import complete Miz Jam Android source"
-            git push origin HEAD:main
-          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

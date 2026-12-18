@@ -6,22 +6,23 @@
 @import "tailwindcss";
 
 @theme {
-  --color-bg: #1a120c;
-  --color-surface: #2a1d14;
-  --color-surface-2: #3c2b1e;
-  --color-fg: #fff6ea;
-  --color-muted: #cbb8a4;
-  --color-subtle: #8d7564;
-  --color-border: #4e3b2c;
-  --color-accent: #f2b23c;
-  --color-accent-fg: #2a1603;
-  --color-pop: #e4533a;
-  --color-pop-fg: #fff6ea;
-  --color-paper: #fff1df;
-  --color-paper-fg: #24180f;
-  --color-paper-muted: #8a6d58;
-  --color-danger: #e4533a;
-  --color-ring: #f2b23c;
+  --color-bg: #0d1433;
+  --color-surface: #161f4d;
+  --color-surface-2: #212c63;
+  --color-fg: #f5f2ff;
+  --color-muted: #b8bfe6;
+  --color-subtle: #7e88bf;
+  --color-border: #34408a;
+  --color-accent: #ffc53d;
+  --color-accent-fg: #231700;
+  --color-pop: #ff6b81;
+  --color-pop-fg: #2a0710;
+  --color-paper: #f7f1e3;
+  --color-paper-fg: #1b1740;
+  --color-paper-muted: #6f6a8f;
+  --color-danger: #ff8a9a;
+  --color-ring: #ffc53d;
+  --color-glow: #2b3a9a;
 
   --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Lalezar", "Vazirmatn", ui-sans-serif, sans-serif;
@@ -44,6 +45,46 @@
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root[data-theme="firouzeh"] {
+  --color-bg: #04282b;
+  --color-surface: #0a3b3f;
+  --color-surface-2: #11504f;
+  --color-fg: #effffb;
+  --color-muted: #a9d9d0;
+  --color-subtle: #6fa8a0;
+  --color-border: #1f6b67;
+  --color-accent: #ff9f43;
+  --color-accent-fg: #2a1200;
+  --color-pop: #ff6b81;
+  --color-pop-fg: #2a0710;
+  --color-paper: #f2f7ef;
+  --color-paper-fg: #0d2a2b;
+  --color-paper-muted: #5d7f7a;
+  --color-danger: #ff8a9a;
+  --color-ring: #ff9f43;
+  --color-glow: #0f7a74;
+}
+
+:root[data-theme="anar"] {
+  --color-bg: #2a0b16;
+  --color-surface: #3d1424;
+  --color-surface-2: #531c33;
+  --color-fg: #fff1f3;
+  --color-muted: #e3b7c2;
+  --color-subtle: #b37a8b;
+  --color-border: #77304d;
+  --color-accent: #ffd37a;
+  --color-accent-fg: #2a1500;
+  --color-pop: #3fe0cc;
+  --color-pop-fg: #062a26;
+  --color-paper: #fff0e6;
+  --color-paper-fg: #2d0f1b;
+  --color-paper-muted: #8a5a68;
+  --color-danger: #ff9aa8;
+  --color-ring: #ffd37a;
+  --color-glow: #8f1f4a;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -56,7 +97,11 @@
   body {
     min-height: 100dvh;
     font-family: inherit;
-    background: var(--color-bg);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1.2'%3E%3Crect x='12' y='12' width='32' height='32'/%3E%3Crect x='12' y='12' width='32' height='32' transform='rotate(45 28 28)'/%3E%3C/svg%3E") 0 0 / 56px 56px,
+      radial-gradient(90% 45% at 50% -8%, color-mix(in srgb, var(--color-glow) 60%, transparent), transparent 70%),
+      var(--color-bg);
+    background-attachment: fixed;
   }
 
   h1,
@@ -103,9 +148,56 @@
 }
 
 .paper {
+  position: relative;
   background: var(--color-paper);
   color: var(--color-paper-fg);
   border-radius: var(--radius-xl);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    0 8px 0 -3px rgb(0 0 0 / 0.22),
+    0 24px 40px -14px rgb(0 0 0 / 0.55);
+  animation: deal 460ms var(--ease-smooth) both;
+}
+
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1.5px dashed color-mix(in srgb, var(--color-paper-fg) 22%, transparent);
+  border-radius: calc(var(--radius-xl) - 7px);
+  pointer-events: none;
+}
+
+.cup-glow {
+  box-shadow:
+    0 0 0 10px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    0 0 0 22px color-mix(in srgb, var(--color-accent) 8%, transparent);
+  animation: cup 900ms var(--ease-smooth) both;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotate(-2.5deg) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes cup {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .display {
@@ -138,7 +230,8 @@
     scale: none;
   }
 
-  body {
-    background: var(--color-bg);
+  .paper,
+  .cup-glow {
+    animation: none;
   }
 }

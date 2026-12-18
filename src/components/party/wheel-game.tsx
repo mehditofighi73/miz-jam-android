@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { WHEEL } from "@/lib/party/content";
 import { GAMES } from "@/lib/party/catalog";
+import { deal, type Dealt } from "@/lib/party/engine";
 import { drawCard } from "@/lib/party/draw";
 import { playLand, playOk, playTick } from "@/lib/party/audio";
 import { fa } from "@/lib/party/format";
 import { useParty } from "@/lib/party/store";
-import type { Card } from "@/lib/party/types";
 import { pointerIndex, spinDestination, wedgePath } from "@/lib/party/wheel";
 import { Button } from "@/components/ui/button";
 import { Header, Note, PartyFrame, Rule } from "@/components/party/chrome";
@@ -22,7 +22,7 @@ export function WheelGame({ onExit }: { onExit: () => void }) {
   const [rotation, setRotation] = useState(0);
   const [busy, setBusy] = useState(false);
   const [landed, setLanded] = useState<number | null>(null);
-  const [prompt, setPrompt] = useState<Card | null>(null);
+  const [prompt, setPrompt] = useState<Dealt | null>(null);
   const [note, setNote] = useState("");
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function WheelGame({ onExit }: { onExit: () => void }) {
       rotationRef.current = dest;
       setRotation(dest);
       setLanded(index);
-      setPrompt(drawCard("wheel", WHEEL));
+      setPrompt(deal(drawCard("wheel", WHEEL), players, players[index]!.id, 0.3));
       setBusy(false);
       playLand();
     };
@@ -79,8 +79,8 @@ export function WheelGame({ onExit }: { onExit: () => void }) {
     if (landed === null) return;
     const player = players[landed];
     if (award && player) {
-      addLaughs([player.id]);
-      setNote(`یک امتیاز خنده برای ${player.name} ثبت شد.`);
+      addLaughs([player.id], prompt?.twist ? 2 : 1);
+      setNote(`امتیاز خنده برای ${player.name} ثبت شد.`);
       playOk();
     } else {
       setNote("این دور بدون امتیاز رد شد.");
@@ -164,6 +164,7 @@ export function WheelGame({ onExit }: { onExit: () => void }) {
           <p className="text-sm font-medium text-paper-muted">زیر نشانه</p>
           <h2 className="display mt-1 text-3xl">{winner.name}</h2>
           <p className="mt-4 text-pretty text-lg leading-normal">{prompt.text}</p>
+          {prompt.twist ? <p className="mt-3 font-semibold text-pop">ورق غافلگیری، دو امتیاز: {prompt.twist}</p> : null}
           <div className="mt-5 flex flex-col gap-2">
             <Button onClick={() => finish(true)}>انجام شد</Button>
             <Button variant="secondary" onClick={() => finish(false)}>
