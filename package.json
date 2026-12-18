@@ -1,5 +1,5 @@
 {
-  "name": "app-builder-workspace",
+  "name": "miz-jam-android",
   "private": true,
   "sideEffects": false,
   "type": "module",
@@ -21,7 +21,7 @@
     "format": "prettier --write .",
     "android:sync": "cap sync android",
     "android:open": "cap open android",
-    "build:android": "node scripts/with-app-env.mjs vite build"
+    "build:android": "node --input-type=module -e \"import { spawnSync } from 'node:child_process'; const r = spawnSync(process.execPath, ['scripts/with-app-env.mjs', 'vite', 'build'], { stdio: 'inherit', env: { ...process.env, MIZ_JAM_ANDROID_BUILD: '1', VITE_AUTH_ENABLED: 'false', VITE_GROK_EXTENSIONS: '0' } }); process.exit(r.status ?? 1);\""
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.5.4",

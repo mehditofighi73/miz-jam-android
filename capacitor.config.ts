@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: "ir.mehdi.mizejam",
   appName: "میز جام",
   webDir: ".vercel/output/static",
-  bundledWebRuntime: false,
   android: {
     allowMixedContent: false,
   },
