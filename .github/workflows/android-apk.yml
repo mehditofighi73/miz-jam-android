@@ -6,6 +6,11 @@ on:
     paths:
       - "src/**"
       - "package.json"
+      - "package-lock.json"
+      - "public/**"
+      - "scripts/**"
+      - "tsconfig.json"
+      - "vite.config.ts"
       - "capacitor.config.ts"
       - ".github/workflows/android-apk.yml"
   workflow_dispatch:
@@ -19,6 +24,7 @@ concurrency:
 
 env:
   CI: "true"
+  APP_VERSION: "0.1.0"
 
 jobs:
   build:
@@ -46,7 +52,7 @@ jobs:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run automated tests
         run: npm test
@@ -100,6 +106,7 @@ jobs:
           BUILD_NUMBER: ${{ github.run_number }}
         run: |
           set -euo pipefail
+          trap 'rm -rf signing release-output/miz-jam-aligned.apk' EXIT
           test -n "$ANDROID_KEYSTORE_BASE64"
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
@@ -110,15 +117,14 @@ jobs:
           test -s "$UNSIGNED"
           BUILD_TOOLS="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED" release-output/miz-jam-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign --ks signing/miz-jam-release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "release-output/miz-jam-android-0.1.0.apk" release-output/miz-jam-aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release-output/miz-jam-android-0.1.0.apk"
-          rm -f release-output/miz-jam-aligned.apk signing/miz-jam-release.jks
+          "$BUILD_TOOLS/apksigner" sign --ks signing/miz-jam-release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out "release-output/miz-jam-android-${APP_VERSION}.apk" release-output/miz-jam-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "release-output/miz-jam-android-${APP_VERSION}.apk"
           sha256sum release-output/*.apk > release-output/SHA256SUMS.txt
 
       - name: Upload signed release APK
         uses: actions/upload-artifact@v4
         with:
-          name: miz-jam-android-release-0.1.0
+          name: miz-jam-android-release-${{ env.APP_VERSION }}
           path: release-output/*
           if-no-files-found: error
           retention-days: 30
