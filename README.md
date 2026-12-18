@@ -36,11 +36,12 @@ npm run typecheck
 MIZ_JAM_ANDROID_BUILD=1 npm run build:android
 npx cap add android
 npx cap sync android
+node scripts/android-offline-guard.mjs
 cd android
 ./gradlew assembleRelease --no-daemon
 ```
 
-خروجی وب باید در `.vercel/output/static/index.html` تولید شود. GitHub Actions همین مسیر را اجرا می‌کند و APK آزمایشی را با کلید دائمی پروژه امضا می‌کند.
+خروجی وب باید در `.vercel/output/static/index.html` تولید شود. بررسی آفلاین، کدهای ورود/DB و سرویس‌های راه‌دور را از bundle رد می‌کند و مجوز اینترنت را از Manifest حذف می‌کند. GitHub Actions خروجی SPA را با auth خاموش می‌سازد و APK آزمایشی را با کلید دائمی پروژه امضا می‌کند؛ بررسی آفلاین در workflow فعلی هنوز خودکار اجرا نمی‌شود.
 
 ## امضا و امنیت
 
