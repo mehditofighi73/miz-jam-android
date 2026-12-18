@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: miz-jam-android-${{ github.ref }}
@@ -128,3 +128,9 @@ jobs:
           path: release-output/*
           if-no-files-found: error
           retention-days: 30
+
+      - name: Upload APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "v${APP_VERSION}" "release-output/miz-jam-android-${APP_VERSION}.apk" --clobber
