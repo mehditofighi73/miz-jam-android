@@ -64,7 +64,7 @@ export function LikelyGame({ onExit }: { onExit: () => void }) {
     <PartyFrame>
       <Header title="کی بیشتر؟" onBack={onExit} />
       <Rule>{rule}</Rule>
-      <Paper kicker="کی بیشتر احتمال دارد…">
+      <Paper key={prompt?.id} kicker="کی بیشتر احتمال دارد…">
         <h2 className="text-2xl font-semibold text-pretty leading-snug">{prompt?.text ?? "…"}</h2>
       </Paper>
 

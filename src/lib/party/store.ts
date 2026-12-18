@@ -2,7 +2,16 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Player } from "@/lib/party/types";
 
+export const THEMES = [
+  { id: "lapis", label: "لاجورد", bg: "#0d1433" },
+  { id: "firouzeh", label: "فیروزه", bg: "#04282b" },
+  { id: "anar", label: "انار", bg: "#2a0b16" },
+] as const;
+export type Theme = (typeof THEMES)[number]["id"];
+
 type PartyState = {
+  theme: Theme;
+  cycleTheme: () => void;
   players: Player[];
   sound: boolean;
   hydrated: boolean;
@@ -29,6 +38,11 @@ export const useParty = create<PartyState>()(
   persist(
     (set, get) => ({
       players: [],
+      theme: "lapis" as Theme,
+      cycleTheme: () => {
+        const i = THEMES.findIndex((t) => t.id === get().theme);
+        set({ theme: THEMES[(i + 1) % THEMES.length]!.id });
+      },
       sound: true,
       hydrated: false,
       addPlayer: (raw) => {
@@ -70,7 +84,7 @@ export const useParty = create<PartyState>()(
     {
       name: "miz-jam-v1",
       skipHydration: true,
-      partialize: (state) => ({ players: state.players, sound: state.sound }),
+      partialize: (state) => ({ players: state.players, sound: state.sound, theme: state.theme }),
       storage: createJSONStorage(() =>
         typeof window === "undefined" ? memoryStorage : localStorage,
       ),

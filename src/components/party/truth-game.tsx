@@ -63,7 +63,7 @@ export function TruthGame({ onExit }: { onExit: () => void }) {
       <h2 className="display mt-1 text-3xl">{player.name}</h2>
 
       {card && kind ? (
-        <Paper kicker={kind === "truth" ? "حقیقت" : "جرأت"}>
+        <Paper key={card.id} kicker={kind === "truth" ? "حقیقت" : "جرأت"}>
           <p className="text-pretty text-lg leading-normal">{card.text}</p>
           {card.twist ? <p className="mt-3 font-semibold text-pop">ورق غافلگیری، دو امتیاز: {card.twist}</p> : null}
           <div className="mt-5 flex flex-col gap-2">
