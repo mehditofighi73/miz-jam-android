@@ -8,6 +8,10 @@ import type { Screen } from "@/lib/party/types";
 import { Button } from "@/components/ui/button";
 import { Cup } from "@/components/party/cup";
 import { Header, PartyFrame, Standings, SoundToggle, ThemeToggle } from "@/components/party/chrome";
+import { CourtGame } from "@/components/party/court-game";
+import { FuseGame } from "@/components/party/fuse-game";
+import { SmuggleGame } from "@/components/party/smuggle-game";
+import { WaveGame } from "@/components/party/wave-game";
 import { EitherGame } from "@/components/party/either-game";
 import { LikelyGame } from "@/components/party/likely-game";
 import { SpyGame } from "@/components/party/spy-game";
@@ -54,6 +58,10 @@ export function PartyApp() {
       {screen === "either" ? <EitherGame onExit={() => setScreen("table")} /> : null}
       {screen === "spy" ? <SpyGame onExit={() => setScreen("table")} /> : null}
       {screen === "taboo" ? <TabooGame onExit={() => setScreen("table")} /> : null}
+      {screen === "wave" ? <WaveGame onExit={() => setScreen("table")} /> : null}
+      {screen === "smuggle" ? <SmuggleGame onExit={() => setScreen("table")} /> : null}
+      {screen === "court" ? <CourtGame onExit={() => setScreen("table")} /> : null}
+      {screen === "fuse" ? <FuseGame onExit={() => setScreen("table")} /> : null}
       {screen === "likely" ? <LikelyGame onExit={() => setScreen("table")} /> : null}
     </main>
   );
