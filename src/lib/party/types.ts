@@ -6,7 +6,7 @@ export type Player = {
 
 export type Screen = "welcome" | "guests" | "table" | "cup" | GameId;
 
-export type GameId = "wheel" | "truth" | "either" | "spy" | "taboo" | "likely";
+export type GameId = "wheel" | "truth" | "either" | "spy" | "taboo" | "likely" | "wave" | "smuggle" | "court" | "fuse";
 
 export type Card = {
   id: string;
